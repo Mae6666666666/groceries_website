@@ -3,7 +3,6 @@ import os
 import pymysql
 
 app = Flask(__name__)
-# Needed so Flask can sign the session cookie that stores the basket.
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 
 
@@ -22,7 +21,7 @@ def get_db():
 def homepage():
     conn = get_db()
     with conn.cursor() as cur:
-        cur.execute("SELECT id, name, price, image FROM foods")
+        cur.execute("SELECT id, name, unit, price, image_url FROM foods")
         foods = cur.fetchall()
     conn.close()
     return render_template("homepage.html", foods=foods)
@@ -32,15 +31,13 @@ def homepage():
 def view_item(item_id):
     conn = get_db()
     with conn.cursor() as cur:
-        cur.execute("SELECT id, name, price, image FROM foods WHERE id = %s", (item_id,))
+        cur.execute("SELECT id, name, category, unit, price, image_url, image_licence FROM foods WHERE id = %s", (item_id,))
         food = cur.fetchone()
     conn.close()
     if food is None:
         abort(404)
     return render_template("view_item.html", food=food)
 
-# The basket lives in the session as {"item_id": quantity}, e.g. {"1": 2, "4": 1}.
-# (Keys are strings because the session is stored as JSON.)
 
 @app.route("/basket/add/<int:item_id>", methods=["POST"])
 def add_to_basket(item_id):
@@ -70,7 +67,7 @@ def basket():
         conn = get_db()
         with conn.cursor() as cur:
             cur.execute(
-                f"SELECT id, name, price, image FROM foods WHERE id IN ({placeholders})",
+                f"SELECT id, name, unit, price, image_url FROM foods WHERE id IN ({placeholders})",
                 ids,
             )
             foods = cur.fetchall()

@@ -20,7 +20,7 @@
         <ul class="mt-6 divide-y divide-gray-200 rounded-xl ring-1 ring-gray-200">
             {% for item in items %}
             <li class="flex items-center gap-4 p-4">
-                <img src="{{ url_for('static', filename=item.image) }}"
+                <img src="{{ item.image_url }}"
                      alt="{{ item.name }}"
                      class="h-20 w-20 rounded-lg bg-gray-100 object-cover">
 
