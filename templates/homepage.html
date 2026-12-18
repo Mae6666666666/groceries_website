@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homepage</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body>
+    <header class="bg-blue-700">
+        <h1 class="text-yellow-500 text-5xl text-center">
+            Groceries
+        </h1>
+    </header>
+    <br>
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 p-6 md:grid-cols-4">
+        {% for food in foods %}
+        <article
+        class="group relative overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-gray-200 transition-shadow hover:shadow-lg has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-indigo-600"
+        >
+        <div class="bg-gray-100">
+            <img
+            alt="{{ food.name }}"
+            src="{{ url_for('static', filename=food.image) }}"
+            class="aspect-square w-full object-cover"
+            />
+        </div>
+        <div class="p-4">
+            <h3 class="text-sm font-medium text-gray-900">
+            <a href="{{ url_for('view_item', item_id=food.id) }}" class="after:absolute after:inset-0 focus-visible:outline-none"
+                >{{ food.name }}</a
+            >
+            </h3>
+            <p class="mt-1 text-sm text-gray-600">£{{ "%.2f"|format(food.price) }}</p>
+        </div>
+        </article>
+        {% endfor %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # every .sql file in db_stuff runs automatically (in name order) the FIRST time the database starts
+      - ./db_stuff:/docker-entrypoint-initdb.d
+      # keeps your data saved when the container stops
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db   # "db" is the name of the database service above
+    ports:
+      - "5001:5000" # your Mac's port 5001 -> the container's port 5000 (5000 on the Mac is used by AirPlay)
+    volumes:
+      - .:/app      # live-reloads your code changes without rebuilding
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

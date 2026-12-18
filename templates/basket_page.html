@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basket</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body>
+    <header class="bg-blue-700">
+        <h1 class="text-yellow-500 text-5xl text-center">
+            Basket
+        </h1>
+    </header>
+    <main class="mx-auto max-w-6xl px-6 py-8">
+        <a href="{{ url_for('homepage') }}"
+           class="text-sm text-gray-600 hover:text-indigo-600">← Back to all items</a>
+
+        {% if items %}
+        <ul class="mt-6 divide-y divide-gray-200 rounded-xl ring-1 ring-gray-200">
+            {% for item in items %}
+            <li class="flex items-center gap-4 p-4">
+                <img src="{{ url_for('static', filename=item.image) }}"
+                     alt="{{ item.name }}"
+                     class="h-20 w-20 rounded-lg bg-gray-100 object-cover">
+
+                <div class="flex-1">
+                    <h2 class="text-lg font-semibold">{{ item.name }}</h2>
+                    <p class="text-sm text-gray-600">
+                        £{{ "%.2f"|format(item.price) }} × {{ item.quantity }}
+                    </p>
+                </div>
+
+                <p class="w-24 text-right font-medium">£{{ "%.2f"|format(item.line_total) }}</p>
+
+                <form action="{{ url_for('remove_from_basket', item_id=item.id) }}" method="post">
+                    <button type="submit"
+                            class="rounded-lg px-3 py-2 text-sm font-medium text-red-600 ring-1 ring-red-200 hover:bg-red-50">
+                        Remove
+                    </button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <p class="mt-6 text-right text-2xl font-bold">
+            Total: £{{ "%.2f"|format(total) }}
+        </p>
+        {% else %}
+        <p class="mt-6 text-gray-600">Your basket is empty.</p>
+        {% endif %}
+    </main>
+</body>
+</html>
